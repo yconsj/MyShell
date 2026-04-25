@@ -1,0 +1,130 @@
+#include "main.h"
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+#define EXIT_SUCCESS 0
+#define EXIT_FAILURE 1
+
+int main(int argc, char **arv) {
+
+    // run main loop
+    sh_loop();
+
+    return EXIT_SUCCESS;
+}
+
+void sh_loop() {
+    char *line;
+    char **args;
+    int status;
+    do {
+        printf("-> ");
+
+        line = read_line();
+        args = parse_line(line);
+        status = launch(args);
+
+        free(args);
+        free(line);
+
+        
+    } while (status);
+}
+
+#define RL_BUFFERSIZE 124
+/*
+    read a line from stdin
+
+    retuns: line read
+*/
+char* read_line(){
+    int bufsize = RL_BUFFERSIZE;
+    int position = 0;
+
+    char* buffer = malloc(sizeof(char) * RL_BUFFERSIZE);
+    char c;
+
+    if (buffer == NULL){
+        fprintf(stderr, "Couldnt allocate buffer!");
+        exit(EXIT_FAILURE);
+    }
+
+    // read the line
+    while(1){
+        c = getchar();
+        if (c == EOF || c == '\n'){
+            buffer[position] = '\0';
+            return buffer;
+        }
+        buffer[position] = c;
+        position++;
+
+        // buffer exceeded
+        if (position >= RL_BUFFERSIZE){
+            //TODO reallocate?
+            fprintf(stderr, "Buffer exceeded");
+            exit(EXIT_FAILURE);
+        }
+    }
+
+}
+
+#define TOK_BUFFERSIZE 32
+#define TOK_DELIMETERS " \n\r"
+/*
+    parse a line string into arguments
+
+    args: sting line to parse
+    returns: array of sting tokens
+*/
+char** parse_line(char* line){
+    
+    char** tokens = malloc(sizeof(char*) * TOK_BUFFERSIZE);
+    char* token = strtok(line, TOK_DELIMETERS);
+    int position = 0;
+    while (token != NULL){
+        //todo parse
+        tokens[position] = token;
+        position++;
+
+        token = strtok(NULL, TOK_DELIMETERS);
+    }
+    
+    return tokens;
+    
+}
+
+/*
+    launches a process
+
+    args: array of string arguments for the command
+    returns: status (1 success)
+*/
+int launch(char** args){
+    int status;
+    int pid;
+
+    pid = fork();
+    if ( pid == 0) { // child
+        if (execvp(args[0], args) == -1){ //error
+            perror("myshell");
+            exit(EXIT_FAILURE);
+        }
+        exit(EXIT_SUCCESS);
+    }
+    else if (pid > 0) { // parent (caller) wait for completion
+        do {
+            waitpid(pid, &status, WUNTRACED);
+        } while (!WIFEXITED(status) && !WIFSIGNALED(status));
+    }
+    else {
+        fprintf(stderr, "Couldn't create child process");
+        perror("myshell");
+    }
+
+    return 1;
+}
