@@ -1,0 +1,3 @@
+- create builtins
+
+- create prefix (current cd, hostname etc.)

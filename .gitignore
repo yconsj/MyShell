@@ -1,0 +1,5 @@
+obj/
+CMakeFiles
+*.cmake
+Makefile
+CMakeCache.txt

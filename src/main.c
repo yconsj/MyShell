@@ -5,6 +5,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
+#include "builtins.h"
 
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
@@ -25,8 +26,9 @@ void sh_loop() {
         printf("-> ");
 
         line = read_line();
-        args = parse_line(line);
-        status = launch(args);
+        args = parse_line(line);        
+        status = execute(args);
+
 
         free(args);
         free(line);
@@ -99,7 +101,18 @@ char** parse_line(char* line){
 }
 
 /*
-    launches a process
+    execute a builtin or launch a process
+*/
+int execute(char** args){
+    builtin_func_t builtin_func = get_builtin(args);
+
+    if(builtin_func != NULL){
+        return builtin_func(args);
+    }
+    return launch(args);
+}
+/*
+    launches a process in child process
 
     args: array of string arguments for the command
     returns: status (1 success)
