@@ -1,5 +1,10 @@
-#include "builtins.h"
 #include <string.h>
+#include <unistd.h> 
+#include <stdlib.h>
+#include <stdio.h>
+#include "utils.h"
+#include "builtins.h"
+
 /*
     List of builtins commands
 */
@@ -27,7 +32,11 @@ builtin_func_t get_builtin(char** args){
     change directory
 */
 int sh_cd(char** args){
-
+    if (args[1] == NULL){
+        exit(EXIT_FAILURE);
+    }
+    chdir(args[1]);
+    return 1;
 }
 
 /*

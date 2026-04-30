@@ -1,3 +1,5 @@
-- create builtins
-
 - create prefix (current cd, hostname etc.)
+- create help builtins
+- investigate other builtins needed
+- get tab autocomplete to work
+- regex patterns?

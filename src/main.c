@@ -6,9 +6,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include "builtins.h"
-
-#define EXIT_SUCCESS 0
-#define EXIT_FAILURE 1
+#include "utils.h"
 
 int main(int argc, char **arv) {
 
@@ -23,8 +21,8 @@ void sh_loop() {
     char **args;
     int status;
     do {
-        printf("-> ");
 
+        print_prefix();
         line = read_line();
         args = parse_line(line);        
         status = execute(args);
@@ -36,6 +34,19 @@ void sh_loop() {
         
     } while (status);
 }
+
+#define CWD_BUFFERSIZE 124
+void print_prefix(){
+    /* get current working directory to display*/
+    char* buffer = malloc(sizeof(char) * CWD_BUFFERSIZE);
+    getcwd(buffer, CWD_BUFFERSIZE);
+    if (buffer == NULL){
+        fprintf(stderr, "Working directory name too large!");
+        exit(EXIT_FAILURE); //  TODO better handle
+    }
+    printf("%s: ", buffer);
+}
+
 
 #define RL_BUFFERSIZE 124
 /*
